@@ -1,0 +1,159 @@
+# GoIPsec VPN Client Configuration
+# Example configuration file
+
+# Connection settings
+connection:
+  # VPN gateway address (hostname or IP)
+  gateway: sx0160146-ikev.ptoserver.com
+
+  # IKE version (1 for IKEv1 with XAUTH, 2 for IKEv2)
+  ike_version: 2
+
+  # Local identity (sent to server)
+  # local_id:
+  #   type: email  # email, fqdn, ipv4, ipv6, key_id
+  #   value: "user@example.com"
+
+  # Remote/server identity (optional, for verification)
+  # remote_id:
+  #   type: fqdn
+  #   value: "pointtoserver.com"
+
+# Authentication settings
+auth:
+  # Method: psk, certificate, eap, or xauth
+  method: eap
+
+  # Pre-shared key
+  # psk: "12345678"
+
+  # XAUTH credentials (username/password authentication after Phase 1)
+  # xauth:
+  #   username: "purevpnxxxxxx"
+  #   password: "xxxxxxxxxx"
+    # domain: "DOMAIN"  # Optional domain for some VPN servers
+
+  # Certificate authentication (for method: certificate)
+  # certificate:
+  #   cert_file: "/path/to/client.crt"
+  #   key_file: "/path/to/client.key"
+  #   ca_file: "/path/to/ca.crt"
+
+  # EAP authentication (for IKEv2 with EAP)
+  eap:
+    method: mschapv2
+    username: "purevpn0xxxxxxx"
+    password: "xxxxxxxx"
+
+# IKE (Phase 1) proposals
+# For IKEv1, these should match your VPN server configuration
+ike_proposals:
+  # AES-256 with SHA256 (PureVPN recommended)
+  - encryption: aes256
+    integrity: sha256
+    dh_group: modp2048
+
+  # AES-128 with SHA256
+  - encryption: aes128
+    integrity: sha256
+    dh_group: modp1024
+
+  # 3DES with SHA1 (legacy fallback)
+  - encryption: 3des
+    integrity: sha1
+    dh_group: modp1024
+
+# ESP (Phase 2) proposals
+esp_proposals:
+  # AES-256 with SHA1
+  - encryption: aes256
+    integrity: sha1
+
+  # 3DES with SHA1 (legacy compatibility)
+  - encryption: 3des
+    integrity: sha1
+
+# SOCKS5 proxy settings
+proxy:
+  # Listen address for the SOCKS5 proxy
+  listen: "127.0.0.1:31080"
+
+  # Enable username/password authentication for SOCKS5
+  # auth_enabled: false
+  # username: "proxy-user"
+  # password: "proxy-pass"
+
+# L2TP over IPsec settings (for IKEv1 L2TP mode)
+l2tp:
+  # Enable L2TP mode (typically used with IKEv1 + XAUTH)
+  enabled: false
+
+  # L2TP hostname (sent to server)
+  hostname: "goipsec"
+
+  # L2TP vendor name
+  vendor_name: "GoIPsec"
+
+  # L2TP receive window size
+  window_size: 4
+
+  # L2TP hello/keepalive interval
+  hello_interval: 60s
+
+# PPP settings (used with L2TP)
+ppp:
+  # Maximum Receive Unit
+  mru: 1400
+
+  # Authentication protocol: pap, chap, or auto
+  auth_proto: auto
+
+  # PPP credentials (if different from XAUTH)
+  username: "purevpnxxxxxxx"
+  password: "xxxxxxxx"
+
+# Advanced settings
+advanced:
+  # NAT traversal: auto, force, disable
+  nat_traversal: auto
+
+  # Dead peer detection
+  dpd:
+    enabled: true
+    interval: 30s
+    timeout: 150s
+
+  # Auto-reconnect settings (for long-running connections)
+  reconnect:
+    enabled: true           # Enable auto-reconnect on connection loss
+    max_retries: 0          # Max reconnect attempts (0 = unlimited)
+    initial_delay: 5s       # Initial delay before first reconnect
+    max_delay: 5m           # Maximum delay between reconnects (exponential backoff)
+    reset_after: 10m        # Reset retry counter after this duration of stable connection
+
+  # Rekey settings (to maintain connection before SA expiry)
+  rekey:
+    ike_enabled: true       # Enable IKE SA rekeying
+    esp_enabled: true       # Enable ESP/Child SA rekeying
+    ike_margin: 5m          # Rekey IKE SA this long before expiry
+    esp_margin: 2m          # Rekey ESP SA this long before expiry
+
+  # SA lifetime settings
+  ike_lifetime: 86400s      # 24 hours
+  esp_lifetime: 3600s       # 1 hour
+
+  # MTU for tunnel (1400 default, adjust if needed)
+  mtu: 1400
+
+  # DNS servers (optional, obtained from server via Mode Config)
+  # dns:
+  #   - 8.8.8.8
+  #   - 8.8.4.4
+
+# Logging
+logging:
+  # Level: debug, info, warn, error
+  level: debug
+
+  # Format: text, json
+  format: text
